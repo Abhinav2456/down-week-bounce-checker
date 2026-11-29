@@ -24,6 +24,23 @@ public class BounceChecker {
         }
         System.out.printf("Overall: %.1f%% of weeks were UP (%d of %d)%n",
                 percent(upWeeks, isUp.size()), upWeeks, isUp.size());
+
+        PatternCounter counter = new PatternCounter();
+        for (int k = 1; k < isUp.size(); k++) {
+            counter.record(isUp.get(k - 1), isUp.get(k));
+        }
+
+        System.out.println();
+        System.out.println("What happened the week AFTER...");
+        printPattern("a DOWN week:", counter, false);
+        printPattern("an UP week: ", counter, true);
+    }
+
+    private static void printPattern(String label, PatternCounter counter, boolean lastWeekUp) {
+        int times = counter.timesAfter(lastWeekUp);
+        int ups = counter.upTimesAfter(lastWeekUp);
+        System.out.printf("  %s  UP %.1f%% of the time (%d of %d)%n",
+                label, percent(ups, times), ups, times);
     }
 
     /**
