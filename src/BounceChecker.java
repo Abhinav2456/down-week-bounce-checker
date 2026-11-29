@@ -14,5 +14,35 @@ public class BounceChecker {
         Week last = weeks.get(weeks.size() - 1);
         System.out.println("Loaded " + weeks.size() + " weeks from " + DEFAULT_FILE
                 + " (" + first.getDate() + " to " + last.getDate() + ")");
+
+        ArrayList<Boolean> isUp = labelWeeks(weeks);
+        int upWeeks = 0;
+        for (boolean up : isUp) {
+            if (up) {
+                upWeeks++;
+            }
+        }
+        System.out.printf("Overall: %.1f%% of weeks were UP (%d of %d)%n",
+                percent(upWeeks, isUp.size()), upWeeks, isUp.size());
+    }
+
+    /**
+     * Returns one label per week starting from the SECOND week, because the very first
+     * week has no earlier close to compare with. So isUp.get(k) describes weeks.get(k + 1).
+     * A week that closed exactly flat counts as DOWN, since the question is "did it go up?".
+     */
+    static ArrayList<Boolean> labelWeeks(ArrayList<Week> weeks) {
+        ArrayList<Boolean> isUp = new ArrayList<>();
+        for (int i = 1; i < weeks.size(); i++) {
+            isUp.add(weeks.get(i).getClose() > weeks.get(i - 1).getClose());
+        }
+        return isUp;
+    }
+
+    static double percent(int part, int whole) {
+        if (whole == 0) {
+            return 0;
+        }
+        return 100.0 * part / whole;
     }
 }
