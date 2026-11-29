@@ -1,3 +1,4 @@
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 
@@ -7,12 +8,39 @@ import java.util.ArrayList;
 public class BounceChecker {
     private static final String DEFAULT_FILE = "data/AAPL.csv";
 
-    public static void main(String[] args) throws IOException {
-        ArrayList<Week> weeks = new PriceLoader().load(DEFAULT_FILE);
+    // With fewer weeks than this, the after-DOWN and after-UP counts are only a handful
+    // of weeks each, and the percentages would mostly be luck.
+    private static final int MIN_WEEKS = 20;
+
+    public static void main(String[] args) {
+        String path = DEFAULT_FILE;
+        try {
+            run(path);
+        } catch (FileNotFoundException e) {
+            exitWithError("file not found: " + path);
+        } catch (IOException e) {
+            exitWithError("could not read " + path + " (" + e.getMessage() + ")");
+        } catch (IllegalArgumentException e) {
+            exitWithError(e.getMessage());
+        }
+    }
+
+    private static void exitWithError(String message) {
+        System.err.println("Error: " + message);
+        System.err.println("Run it from the project folder with: java -cp out BounceChecker");
+        System.exit(1);
+    }
+
+    private static void run(String path) throws IOException {
+        ArrayList<Week> weeks = new PriceLoader().load(path);
+        if (weeks.size() < MIN_WEEKS) {
+            throw new IllegalArgumentException("only " + weeks.size() + " usable weeks in " + path
+                    + ", but at least " + MIN_WEEKS + " are needed");
+        }
 
         Week first = weeks.get(0);
         Week last = weeks.get(weeks.size() - 1);
-        System.out.println("Loaded " + weeks.size() + " weeks from " + DEFAULT_FILE
+        System.out.println("Loaded " + weeks.size() + " weeks from " + path
                 + " (" + first.getDate() + " to " + last.getDate() + ")");
 
         ArrayList<Boolean> isUp = labelWeeks(weeks);
