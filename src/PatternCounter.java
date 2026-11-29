@@ -24,6 +24,18 @@ public class PatternCounter {
         }
     }
 
+    /**
+     * Predicts whichever result has happened more often after this kind of week.
+     * Ties (including having no history yet) go to UP, because UP weeks are more
+     * common for Apple overall.
+     */
+    public boolean predictUp(boolean lastWeekUp) {
+        if (lastWeekUp) {
+            return upAfterUp >= downAfterUp;
+        }
+        return upAfterDown >= downAfterDown;
+    }
+
     /** How many times a week followed an UP week (true) or a DOWN week (false). */
     public int timesAfter(boolean lastWeekUp) {
         if (lastWeekUp) {

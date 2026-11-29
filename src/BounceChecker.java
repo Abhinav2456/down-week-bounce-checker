@@ -34,6 +34,16 @@ public class BounceChecker {
         System.out.println("What happened the week AFTER...");
         printPattern("a DOWN week:", counter, false);
         printPattern("an UP week: ", counter, true);
+
+        boolean lastWeekUp = isUp.get(isUp.size() - 1);
+        System.out.println();
+        System.out.println("Next week (after the week of " + last.getDate()
+                + ", which was " + upOrDown(lastWeekUp) + "):");
+        System.out.println("  Prediction: " + upOrDown(counter.predictUp(lastWeekUp)));
+    }
+
+    private static String upOrDown(boolean up) {
+        return up ? "UP" : "DOWN";
     }
 
     private static void printPattern(String label, PatternCounter counter, boolean lastWeekUp) {
