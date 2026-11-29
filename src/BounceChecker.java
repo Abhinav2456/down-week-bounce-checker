@@ -62,6 +62,10 @@ public class BounceChecker {
         printPattern("a DOWN week:", counter, false);
         printPattern("an UP week: ", counter, true);
 
+        StreakChecker streak = new StreakChecker();
+        streak.run(isUp);
+        printStreak(streak, counter);
+
         printBacktest(backtest);
 
         boolean lastWeekUp = isUp.get(isUp.size() - 1);
@@ -69,6 +73,22 @@ public class BounceChecker {
         System.out.println("Next week (after the week of " + last.getDate()
                 + ", which was " + upOrDown(lastWeekUp) + "):");
         System.out.println("  Prediction: " + upOrDown(counter.predictUp(lastWeekUp)));
+        if (StreakChecker.endsOnStreak(isUp)) {
+            boolean streakSaysUp = streak.getUpAfter() * 2 >= streak.getTimesSeen();
+            System.out.println("  Streak mode: the last 2 weeks were both DOWN, and after that the stock went "
+                    + upOrDown(streakSaysUp) + " more often");
+        }
+    }
+
+    private static void printStreak(StreakChecker streak, PatternCounter counter) {
+        int times = streak.getTimesSeen();
+        int ups = streak.getUpAfter();
+        double afterOneDown = percent(counter.upTimesAfter(false), counter.timesAfter(false));
+
+        System.out.println();
+        System.out.println("Streak mode: the week after 2 DOWN weeks in a row...");
+        System.out.printf("  was UP %.1f%% of the time (%d of %d)%n", percent(ups, times), ups, times);
+        System.out.printf("  compared with %.1f%% after a single DOWN week%n", afterOneDown);
     }
 
     private static void printBacktest(Backtest backtest) {
