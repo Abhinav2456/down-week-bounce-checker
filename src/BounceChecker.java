@@ -25,21 +25,40 @@ public class BounceChecker {
         System.out.printf("Overall: %.1f%% of weeks were UP (%d of %d)%n",
                 percent(upWeeks, isUp.size()), upWeeks, isUp.size());
 
-        PatternCounter counter = new PatternCounter();
-        for (int k = 1; k < isUp.size(); k++) {
-            counter.record(isUp.get(k - 1), isUp.get(k));
-        }
+        Backtest backtest = new Backtest();
+        backtest.run(isUp);
+        PatternCounter counter = backtest.getCounter();
 
         System.out.println();
         System.out.println("What happened the week AFTER...");
         printPattern("a DOWN week:", counter, false);
         printPattern("an UP week: ", counter, true);
 
+        printBacktest(backtest);
+
         boolean lastWeekUp = isUp.get(isUp.size() - 1);
         System.out.println();
         System.out.println("Next week (after the week of " + last.getDate()
                 + ", which was " + upOrDown(lastWeekUp) + "):");
         System.out.println("  Prediction: " + upOrDown(counter.predictUp(lastWeekUp)));
+    }
+
+    private static void printBacktest(Backtest backtest) {
+        int tested = backtest.getWeeksTested();
+        double ruleAccuracy = percent(backtest.getRuleCorrect(), tested);
+        double alwaysUpAccuracy = percent(backtest.getAlwaysUpCorrect(), tested);
+        double difference = ruleAccuracy - alwaysUpAccuracy;
+
+        System.out.println();
+        System.out.println("Testing the rule on past weeks (each week guessed using only earlier weeks):");
+        System.out.println("  Weeks tested:           " + tested);
+        System.out.printf("  Bounce rule accuracy:   %.1f%%%n", ruleAccuracy);
+        System.out.printf("  \"Always UP\" accuracy:   %.1f%%%n", alwaysUpAccuracy);
+        if (difference > 0) {
+            System.out.printf("  Result: the bounce rule beat always guessing UP by %.1f points%n", difference);
+        } else {
+            System.out.printf("  Result: the bounce rule did NOT beat always guessing UP (%+.1f points)%n", difference);
+        }
     }
 
     private static String upOrDown(boolean up) {
