@@ -13,7 +13,11 @@ public class BounceChecker {
     private static final int MIN_WEEKS = 20;
 
     public static void main(String[] args) {
-        String path = DEFAULT_FILE;
+        if (args.length > 1) {
+            exitWithError("expected at most one argument (a CSV file), got " + args.length);
+        }
+        // No argument keeps the original behavior, so the plain "java -cp out BounceChecker" still works.
+        String path = args.length == 1 ? args[0] : DEFAULT_FILE;
         try {
             run(path);
         } catch (FileNotFoundException e) {
@@ -27,7 +31,8 @@ public class BounceChecker {
 
     private static void exitWithError(String message) {
         System.err.println("Error: " + message);
-        System.err.println("Run it from the project folder with: java -cp out BounceChecker");
+        System.err.println("Usage (from the project folder): java -cp out BounceChecker [path/to/prices.csv]");
+        System.err.println("With no file given, it uses " + DEFAULT_FILE);
         System.exit(1);
     }
 
