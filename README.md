@@ -127,7 +127,7 @@ With no file given, it uses data/AAPL.csv
 
 ## Demo
 
-_Video walkthrough link coming soon._
+[Watch the video walkthrough](https://youtu.be/ToOgfSjAtsM)
 
 ## AI Usage
 
